@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Mono Clock</string>
+    <string name="widget_description">A 2x2 seven-segment clock in a night amber theme.</string>
+</resources>
