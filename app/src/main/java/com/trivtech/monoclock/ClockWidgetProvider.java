@@ -29,11 +29,29 @@ public final class ClockWidgetProvider extends AppWidgetProvider {
     private static final String ACTION_TICK = "com.trivtech.monoclock.TICK";
     private static final String SAMSUNG_CLOCK = "com.sec.android.app.clockpackage";
 
-    // Transparent widget (no card or border): white time, soft grey date, amber accent pill
+    // Transparent widget (no card or border): white time, soft grey date, per-weekday colour pill
     private static final int TIME_COLOR = 0xFFFFFFFF;
     private static final int DATE_TEXT = 0xFFE4E5E8;
-    private static final int PILL_BG = 0xFF4A3B1E;
-    private static final int PILL_TEXT = 0xFFFFBE55;
+    // Weekday pill colours, one per day, indexed by Calendar.DAY_OF_WEEK - 1 (Sunday first).
+    // Each pair is a dark tinted background with a bright text of the same hue.
+    private static final int[] PILL_BG = {
+            0xFF4A1E22, // Sun  red
+            0xFF4A2C18, // Mon  orange
+            0xFF4A3B1E, // Tue  amber
+            0xFF1E3F26, // Wed  green
+            0xFF163D44, // Thu  teal
+            0xFF1E2E4F, // Fri  blue
+            0xFF35224C, // Sat  purple
+    };
+    private static final int[] PILL_TEXT = {
+            0xFFFF7A80, // Sun
+            0xFFFFA25C, // Mon
+            0xFFFFBE55, // Tue
+            0xFF7EE08F, // Wed
+            0xFF6FD6E8, // Thu
+            0xFF8AB4FF, // Fri
+            0xFFC59BFF, // Sat
+    };
 
     // Time font: Samsung's clock number font (fixed-width digits), from /system/fonts
     private static final String TIME_FONT = "SECNumFixed-VF.ttf";
@@ -207,7 +225,8 @@ public final class ClockWidgetProvider extends AppWidgetProvider {
         }
 
         Paint pillText = new Paint(Paint.ANTI_ALIAS_FLAG);
-        pillText.setColor(PILL_TEXT);
+        int dow = now.get(Calendar.DAY_OF_WEEK) - 1;   // 0 = Sunday
+        pillText.setColor(PILL_TEXT[dow]);
         pillText.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         pillText.setTextSize(32f);
         pillText.setLetterSpacing(0.03f);
@@ -234,7 +253,7 @@ public final class ClockWidgetProvider extends AppWidgetProvider {
         float pillX = baseX + datePaint.measureText(day) + monthPaint.measureText(month) + between;
         RectF pill = new RectF(pillX, centreY - pillH / 2f, pillX + pillW, centreY + pillH / 2f);
         Paint pillBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        pillBg.setColor(PILL_BG);
+        pillBg.setColor(PILL_BG[dow]);
         c.drawRoundRect(pill, pillH / 2f, pillH / 2f, pillBg);
         Paint.FontMetrics pfm = pillText.getFontMetrics();
         c.drawText(weekday, pillX + pillPadX, centreY - (pfm.ascent + pfm.descent) / 2f, pillText);
